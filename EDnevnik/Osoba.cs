@@ -13,6 +13,7 @@ namespace EDnevnik
         public Osoba()
         {
             InitializeComponent();
+            txt_pass.UseSystemPasswordChar = true;
         }
 
         private void Load_Data()
@@ -68,6 +69,7 @@ namespace EDnevnik
 
         private void btn_dodaj_Click(object sender, EventArgs e)
         {
+            if (!Ispravno()) return;
             SqlCommand komanda = new SqlCommand(
                 "INSERT INTO osoba (ime, prezime, adresa, jmbg, email, pass, uloga) " +
                 "VALUES (@ime, @prezime, @adresa, @jmbg, @email, @pass, @uloga)");
@@ -82,6 +84,7 @@ namespace EDnevnik
 
         private void btn_izmeni_Click(object sender, EventArgs e)
         {
+            if (!Ispravno()) return;
             SqlCommand komanda = new SqlCommand(
                 "UPDATE osoba SET ime=@ime, prezime=@prezime, adresa=@adresa, jmbg=@jmbg, " +
                 "email=@email, pass=@pass, uloga=@uloga WHERE id=@id");
@@ -96,6 +99,7 @@ namespace EDnevnik
 
         private void btn_brisi_Click(object sender, EventArgs e)
         {
+            if (MessageBox.Show("Da li ste sigurni?", "Brisanje", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
             SqlCommand komanda = new SqlCommand("DELETE FROM osoba WHERE id=@id");
             komanda.Parameters.AddWithValue("@id", txt_id.Text);
             if (Izvrsi(komanda))
@@ -104,6 +108,26 @@ namespace EDnevnik
                 broj_sloga = Math.Max(0, Math.Min(broj_sloga, tabela.Rows.Count - 1));
                 Txt_Load();
             }
+        }
+
+        private bool Ispravno()
+        {
+            if (txt_ime.Text.Trim() == "" || txt_prezime.Text.Trim() == "")
+            {
+                MessageBox.Show("Unesi ime i prezime.");
+                return false;
+            }
+            if (!System.Text.RegularExpressions.Regex.IsMatch(txt_jmbg.Text, "^[0-9]{1,15}$"))
+            {
+                MessageBox.Show("JMBG mora da sadrži samo cifre.");
+                return false;
+            }
+            if (txt_uloga.Text != "1" && txt_uloga.Text != "2")
+            {
+                MessageBox.Show("Uloga mora biti 1 ili 2.");
+                return false;
+            }
+            return true;
         }
 
         private void Dodaj_Parametre(SqlCommand komanda)
